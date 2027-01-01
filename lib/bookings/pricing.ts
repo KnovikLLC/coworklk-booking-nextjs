@@ -12,16 +12,19 @@ export interface BookingTotals {
 export function computeBookingTotals(
   basePrice: number,
   addonLines: { unitPrice: number; quantity: number }[],
-  discountPercent = 0
+  discountPercent = 0,
+  /** Exact LKR discount. Replaces the percentage, which is then stored as 0
+   *  because bookings.discount_percent only holds whole numbers. */
+  fixedDiscount?: number
 ): BookingTotals {
   const addons_amount = addonLines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
-  const discount_amount = Math.round(basePrice * (discountPercent / 100));
+  const discount_amount = fixedDiscount ?? Math.round(basePrice * (discountPercent / 100));
   const total_amount = basePrice - discount_amount + addons_amount;
 
   return {
     base_amount: basePrice,
     addons_amount,
-    discount_percent: discountPercent,
+    discount_percent: fixedDiscount === undefined ? discountPercent : 0,
     discount_amount,
     total_amount,
   };

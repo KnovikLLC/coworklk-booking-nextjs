@@ -48,16 +48,17 @@ export const BUSINESS_ID = `${SITE_URL}/#business`;
 // Must match the live pricing table — check https://cowork.lk/api/spaces
 // whenever rates change in Supabase/Zoho. Price tables on the location pages
 // read the live table directly; these constants are for prose and fallbacks.
-// Last checked against production: 24 Nov 2026.
+// Production rates of 24 Nov 2026 plus the 20% increase of Jan 2027; they
+// match once that increase is applied in Admin → Settings → Space prices.
 export const FROM_PRICES = {
-  hotDesk: 490,
-  workspace: 890,
-  meetingRoom4: 3950,
-  meetingRoom5: 4450,
+  hotDesk: 599,
+  workspace: 1099,
+  meetingRoom4: 4699,
+  meetingRoom5: 5299,
   // Lobby seats up to 10 for every block, 1 hour included (confirmed by the
   // owners 24 Nov 2026, despite the old Zoho item name "Max 3 Pax").
-  lobbyHour: 1950,
-  max: 16950,
+  lobbyHour: 2299,
+  max: 20299,
   eveningFee: 500,
 } as const;
 

@@ -57,6 +57,7 @@ ${prices.join("\n")}
 
 - [Home](${SITE_URL}/): overview, amenities and FAQ
 ${LOCATION_PAGES.map((p) => `- [${p.h1}](${SITE_URL}/${p.slug}): ${p.description}`).join("\n")}
+- [Pricing](${SITE_URL}/pricing): every space, duration and add-on price
 - [Meeting rooms](${SITE_URL}/meeting-rooms): private meeting and conference rooms in Pannipitiya
 - [Book a space](${SITE_URL}/booking): live availability and online booking
 - [FAQ](${SITE_URL}/faq): pricing, day passes, amenities, hours, payments, cancellations

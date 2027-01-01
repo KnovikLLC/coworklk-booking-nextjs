@@ -55,6 +55,10 @@ export async function POST(request: NextRequest) {
   if (discount_type === "percent" && discount_value > 100) {
     return NextResponse.json({ error: "Percentage discount cannot exceed 100" }, { status: 400 });
   }
+  // bookings.discount_percent is a whole-number column.
+  if (discount_type === "percent" && !Number.isInteger(discount_value)) {
+    return NextResponse.json({ error: "Percentage discounts must be a whole number" }, { status: 400 });
+  }
   if (discount_type === "amount" && discount_value > baseAmount) {
     return NextResponse.json({ error: "Discount amount cannot exceed the base amount" }, { status: 400 });
   }

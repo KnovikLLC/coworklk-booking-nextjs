@@ -38,7 +38,7 @@ export interface CreateBookingParams {
   /** Admin-approved discretionary discount (email-verified via
    *  discount_verifications), applied instead of the automatic
    *  corporate/loyalty discount from checkMemberDiscount. */
-  discountOverride?: { percent: number; reason: string | null };
+  discountOverride?: ({ percent: number } | { amount: number }) & { reason: string | null };
 }
 
 export interface CreatedBooking {
@@ -149,7 +149,7 @@ export async function createBooking(
   // over the automatic corporate/loyalty discount, same precedence style as
   // corporate-over-loyalty inside checkMemberDiscount itself.
   const discount = params.discountOverride
-    ? { eligible: true, discount_percent: params.discountOverride.percent, reason: params.discountOverride.reason }
+    ? { eligible: true, discount_percent: "percent" in params.discountOverride ? params.discountOverride.percent : 0, reason: params.discountOverride.reason }
     : // Doc §8.3: guest bookings never get a discount; checkMemberDiscount
       // already short-circuits to ineligible when userId is null, but the
       // pricing.price lookup only exists here, so the discount check happens
@@ -159,7 +159,8 @@ export async function createBooking(
   const totals = computeBookingTotals(
     Number(pricing.price) * workspaceCount,
     addonLines.map((l) => ({ unitPrice: l.unitPrice, quantity: l.quantity })),
-    discount.discount_percent
+    discount.discount_percent,
+    params.discountOverride && "amount" in params.discountOverride ? params.discountOverride.amount : undefined
   );
 
   let guestProfileId: string | null = null;

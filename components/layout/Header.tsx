@@ -25,6 +25,7 @@ type NavLink = {
 const NAV_LINKS: NavLink[] = [
   { href: "/booking", label: "Booking" },
   { href: "/meeting-rooms", label: "Meeting Rooms" },
+  { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
   { href: "/tour", label: "Cowork Tour" },
   { href: "/contact", label: "Contact" },
@@ -58,9 +59,9 @@ export function Header({ user = null }: { user?: SupabaseUser | null }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-brand-dark/10 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4">
+      <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-4">
         {/* Logo */}
-        <Link href="/" className="flex items-center">
+        <Link href="/" className="flex shrink-0 items-center">
           <img
             src="/images/logos/cowork-logo.svg"
             alt="Cowork.lk"
@@ -69,7 +70,7 @@ export function Header({ user = null }: { user?: SupabaseUser | null }) {
         </Link>
 
         {/* Navigation */}
-        <nav className="hidden items-center gap-8 md:flex">
+        <nav className="hidden items-center gap-3 md:flex lg:gap-8">
           {NAV_LINKS.map((link) => (
             <div key={link.label} className="relative group">
               {link.comingSoon ? (
