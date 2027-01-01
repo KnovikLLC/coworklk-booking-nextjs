@@ -693,6 +693,39 @@ export type Database = {
         }
         Relationships: []
       }
+      price_changes: {
+        Row: {
+          id: string
+          pricing_id: string
+          zoho_item_id: string
+          old_price: number
+          new_price: number
+          changed_by: string | null
+          created_at: string
+          applied_at: string | null
+        }
+        Insert: {
+          id?: string
+          pricing_id: string
+          zoho_item_id: string
+          old_price: number
+          new_price: number
+          changed_by?: string | null
+          created_at?: string
+          applied_at?: string | null
+        }
+        Update: {
+          id?: string
+          pricing_id?: string
+          zoho_item_id?: string
+          old_price?: number
+          new_price?: number
+          changed_by?: string | null
+          created_at?: string
+          applied_at?: string | null
+        }
+        Relationships: []
+      }
       discount_verifications: {
         Row: {
           id: string

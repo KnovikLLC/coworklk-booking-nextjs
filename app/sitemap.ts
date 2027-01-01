@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "", priority: 1, changeFrequency: "weekly" },
     { path: "/booking", priority: 0.9, changeFrequency: "daily" },
     ...LOCATION_PAGES.map((p) => ({ path: `/${p.slug}`, priority: 0.9, changeFrequency: "weekly" as const })),
+    { path: "/pricing", priority: 0.8, changeFrequency: "weekly" },
     { path: "/meeting-rooms", priority: 0.8, changeFrequency: "weekly" },
     { path: "/tour", priority: 0.6, changeFrequency: "monthly" },
     { path: "/faq", priority: 0.7, changeFrequency: "monthly" },

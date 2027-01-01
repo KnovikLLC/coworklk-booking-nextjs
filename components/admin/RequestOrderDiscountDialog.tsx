@@ -66,6 +66,10 @@ export function RequestOrderDiscountDialog({
       toast.error("Enter a valid discount value");
       return;
     }
+    if (discountType === "percent" && !Number.isInteger(value)) {
+      toast.error("Percentage discounts must be a whole number");
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await fetch("/api/admin/discounts/send-verification", {

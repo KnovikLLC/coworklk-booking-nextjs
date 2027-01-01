@@ -28,6 +28,9 @@ export function Footer() {
                 <Link href="/booking" className="hover:text-brand transition-colors">Book a Space</Link>
               </li>
               <li>
+                <Link href="/pricing" className="hover:text-brand transition-colors">Pricing</Link>
+              </li>
+              <li>
                 <Link href="/tour" className="hover:text-brand transition-colors">Cowork Tour</Link>
               </li>
               <li>

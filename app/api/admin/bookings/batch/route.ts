@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireStaff } from "@/lib/auth/require-staff";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { adminBookingBatchCreateSchema } from "@/lib/validation/booking.schema";
-import { BookingError, createBooking } from "@/lib/bookings/create";
+import { BookingError, createBooking, type CreateBookingParams } from "@/lib/bookings/create";
+import { splitDiscount } from "@/lib/pricing/split-discount";
 import { markBookingPaid } from "@/lib/bookings/payments";
 import { createGroupBookingInvoice } from "@/lib/zoho/create-group-invoice";
 
@@ -28,7 +29,8 @@ export async function POST(request: NextRequest) {
     body.payment_received ?? (body.payment_method === "cash" || body.payment_method === "card_terminal");
   const bookingGroupId = crypto.randomUUID();
 
-  let discountOverride: { percent: number; reason: string | null } | undefined;
+  // One entry per order item, in order.
+  let discountOverrides: CreateBookingParams["discountOverride"][] = [];
   let discountVerificationId: string | undefined;
 
   if (body.discount_verification_id) {
@@ -43,7 +45,11 @@ export async function POST(request: NextRequest) {
     }
 
     if (verification.discount_type === "percent") {
-      discountOverride = { percent: verification.discount_value, reason: verification.discount_reason };
+      const percent = Number(verification.discount_value);
+      if (!Number.isInteger(percent)) {
+        return NextResponse.json({ error: "Percentage discounts must be a whole number" }, { status: 400 });
+      }
+      discountOverrides = body.items.map(() => ({ percent, reason: verification.discount_reason }));
     } else {
       const pricingIds = Array.from(new Set(body.items.map((item) => item.pricing_id)));
       const { data: pricingRows, error: pricingError } = await admin
@@ -55,19 +61,25 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "Could not price the order for the discount" }, { status: 500 });
       }
       const priceById = new Map(pricingRows.map((p) => [p.id, Number(p.price)]));
-      const orderBaseAmount = body.items.reduce(
-        (sum, item) => sum + (priceById.get(item.pricing_id) ?? 0) * item.workspace_count,
-        0
-      );
-      const percent = orderBaseAmount > 0 ? (verification.discount_value / orderBaseAmount) * 100 : 0;
-      discountOverride = { percent, reason: verification.discount_reason };
+      if (body.items.some((item) => !priceById.has(item.pricing_id))) {
+        return NextResponse.json({ error: "Could not price the order for the discount" }, { status: 400 });
+      }
+      const baseAmounts = body.items.map((item) => priceById.get(item.pricing_id)! * item.workspace_count);
+      const amount = Number(verification.discount_value);
+      if (amount > baseAmounts.reduce((sum, base) => sum + base, 0)) {
+        return NextResponse.json({ error: "Discount is more than the order's base amount" }, { status: 400 });
+      }
+      discountOverrides = splitDiscount(amount, baseAmounts).map((share) => ({
+        amount: share,
+        reason: verification.discount_reason,
+      }));
     }
     discountVerificationId = verification.id;
   }
 
   try {
     const bookings = [];
-    for (const item of body.items) {
+    for (const [index, item] of Array.from(body.items.entries())) {
       const booking = await createBooking(admin, {
         spaceId: item.space_id,
         pricingId: item.pricing_id,
@@ -82,7 +94,7 @@ export async function POST(request: NextRequest) {
         markConfirmed,
         workspaceCount: item.workspace_count,
         bookingGroupId,
-        discountOverride,
+        discountOverride: discountOverrides[index],
       });
       bookings.push(booking);
     }
