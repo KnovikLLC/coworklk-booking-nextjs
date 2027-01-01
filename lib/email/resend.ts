@@ -1,5 +1,7 @@
 import { Resend } from "resend";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { BUSINESS } from "@/lib/seo/business";
+import type { ContactMessage } from "@/lib/validation/contact.schema";
 
 export class ResendNotConfiguredError extends Error {
   constructor() {
@@ -272,4 +274,22 @@ export async function sendDomainVerificationEmail(email: string, code: string): 
   if (sendError) {
     throw new Error(sendError.message);
   }
+}
+
+// Contact page form. Unlike the emails above this throws when Resend isn't
+// configured: nothing else stores the message, so the visitor has to be told
+// it wasn't sent. Plain text, because the content comes from the public.
+export async function sendContactMessage({ name, email, message }: ContactMessage): Promise<void> {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) throw new ResendNotConfiguredError();
+
+  const fromEmail = process.env.EMAIL_FROM || "onboarding@resend.dev";
+  const { error } = await new Resend(apiKey).emails.send({
+    from: `Cowork.lk <${fromEmail}>`,
+    to: BUSINESS.email,
+    replyTo: email,
+    subject: `Website message from ${name}`,
+    text: `Name: ${name}\nEmail: ${email}\n\n${message}\n\n--\nSent from the contact form on cowork.lk. Reply to this email to answer.`,
+  });
+  if (error) throw new Error(error.message);
 }

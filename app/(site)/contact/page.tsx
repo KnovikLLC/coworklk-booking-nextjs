@@ -1,8 +1,5 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { ContactForm } from "@/components/contact/ContactForm";
 import { FaqSection } from "@/components/seo/FaqSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { BUSINESS, FULL_ADDRESS } from "@/lib/seo/business";
@@ -107,23 +104,7 @@ export default function ContactPage() {
           {/* Contact Form */}
           <div className="rounded-lg border bg-white p-6 shadow-sm">
             <h2 className="text-xl font-semibold text-brand-dark mb-4">Send a Message</h2>
-            <form className="space-y-4">
-              <div>
-                <Label htmlFor="name">Name</Label>
-                <Input id="name" placeholder="John Doe" />
-              </div>
-              <div>
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="john@example.com" />
-              </div>
-              <div>
-                <Label htmlFor="message">Message</Label>
-                <Textarea id="message" rows={4} placeholder="How can we help you?" />
-              </div>
-              <Button type="submit" className="w-full bg-brand text-white hover:bg-brand/90">
-                Send Message
-              </Button>
-            </form>
+            <ContactForm />
           </div>
         </div>
 
