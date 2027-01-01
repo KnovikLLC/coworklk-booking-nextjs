@@ -16,7 +16,7 @@ const CONNECTED_COMMUNITIES = [
     name: "Online Entrepreneurs Club",
     description:
       "A thriving network of digital entrepreneurs sharing strategies, insights, and opportunities to grow online businesses.",
-    members: "200,000+",
+    members: "2,000+",
     icon: "🚀",
   },
   {
@@ -205,7 +205,7 @@ export default function CommunityPage() {
             </p>
             <div className="grid gap-4 sm:grid-cols-3 pt-4">
               <div className="rounded-xl bg-background p-4 text-center">
-                <p className="text-2xl font-extrabold text-brand">50+</p>
+                <p className="text-2xl font-extrabold text-brand">20+</p>
                 <p className="text-xs text-brand-dark/50 font-semibold mt-1">
                   Partner Companies
                 </p>

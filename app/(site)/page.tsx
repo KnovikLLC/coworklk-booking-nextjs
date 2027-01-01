@@ -28,7 +28,7 @@ const FAQS = [
   {
     question: "How do I pay for a booking?",
     answer:
-      "You can pay online by card through Stripe, or via bank transfer with admin verification. Returning members who completed a booking in the prior 30 days automatically get a 10% discount.",
+      "You can pay online by card through PayHere, or via bank transfer with admin verification. Returning members who completed a booking in the prior 30 days automatically get a 10% discount.",
   },
   {
     question: "Can I book a coworking space without signing up?",
@@ -242,9 +242,9 @@ export default function HomePage() {
           <div className="rounded-2xl border border-brand-dark/5 bg-white p-6 space-y-4">
             <span className="text-2xl text-brand block">🤝</span>
             <div>
-              <h3 className="font-bold text-sm text-brand-dark">24/7 Customer Support</h3>
+              <h3 className="font-bold text-sm text-brand-dark">Customer Support</h3>
               <p className="mt-1.5 text-xs text-brand-dark/60 leading-relaxed">
-                We&apos;ll be there in a minute to assist and guide you with your requirements.
+                Our team is here to help during opening hours, {BUSINESS.hours.display}, every day.
               </p>
             </div>
           </div>

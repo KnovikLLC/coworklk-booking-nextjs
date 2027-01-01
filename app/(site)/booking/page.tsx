@@ -28,7 +28,7 @@ const FAQS = [
   },
   {
     question: "How can I pay?",
-    answer: "Pay online by card, or by bank or QR transfer. Transfers are checked by our team before the booking is confirmed.",
+    answer: "Pay online by card through PayHere, or by bank or QR transfer. Transfers are checked by our team before the booking is confirmed.",
   },
   {
     question: "Can I cancel a booking?",

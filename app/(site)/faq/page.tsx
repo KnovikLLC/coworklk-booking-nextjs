@@ -111,7 +111,7 @@ const FAQ_GROUPS: { heading: string; items: { question: string; answer: string }
       {
         question: "How do I pay for a booking?",
         answer:
-          "You can pay online by card through Stripe, or via bank/QR transfer with admin verification before your booking is confirmed.",
+          "You can pay online by card through PayHere, or via bank/QR transfer with admin verification before your booking is confirmed.",
       },
       {
         question: "What is the cancellation and refund policy?",
