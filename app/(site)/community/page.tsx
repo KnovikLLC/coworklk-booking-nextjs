@@ -16,7 +16,7 @@ const CONNECTED_COMMUNITIES = [
     name: "Online Entrepreneurs Club",
     description:
       "A thriving network of digital entrepreneurs sharing strategies, insights, and opportunities to grow online businesses.",
-    members: "2,000+",
+    members: "200,000+",
     icon: "🚀",
   },
   {
