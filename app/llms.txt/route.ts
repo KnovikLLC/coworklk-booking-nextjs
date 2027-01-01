@@ -42,7 +42,7 @@ export async function GET() {
 - Map: ${BUSINESS.mapUrl}
 - Internet: ${BUSINESS.internet.long} (two independent connections)
 - Included with every booking: WiFi, air conditioning, backup power generator, unlimited coffee and tea, lounge access, limited on-site parking
-- Payment: card online, or bank/QR transfer; guest checkout available (no account needed)
+- Payment: card online through PayHere, or bank/QR transfer; guest checkout available (no account needed)
 - Evening bookings (5–9 PM) carry an LKR 500 evening convenience fee
 - Returning members get 10% off when they book again within 30 days
 - Cancellation: 80% refund with more than 24 hours' notice, 50% with 4–24 hours, none inside 4 hours
@@ -63,7 +63,11 @@ ${LOCATION_PAGES.map((p) => `- [${p.h1}](${SITE_URL}/${p.slug}): ${p.description
 - [FAQ](${SITE_URL}/faq): pricing, day passes, amenities, hours, payments, cancellations
 - [About](${SITE_URL}/about): company, founders and story
 - [360° tour](${SITE_URL}/tour): virtual tour of the space
-- [Contact](${SITE_URL}/contact)
+- [Contact](${SITE_URL}/contact): address, map, phone, WhatsApp and opening hours
+- [Community](${SITE_URL}/community): free WhatsApp community for members
+- [Events](${SITE_URL}/events): past events and workshops
+- [Terms](${SITE_URL}/terms): booking terms and cancellations
+- [Privacy](${SITE_URL}/privacy): how customer data is handled
 `;
 
   return new Response(body, {

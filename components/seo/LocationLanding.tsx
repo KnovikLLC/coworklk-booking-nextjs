@@ -12,6 +12,7 @@ import {
   SITE_URL,
 } from "@/lib/seo/business";
 import { LOCATION_PAGES, type LocationPageData } from "@/lib/seo/locations";
+import { pageMetadata, pageNodes } from "@/lib/seo/metadata";
 
 interface PriceRow {
   name: string;
@@ -68,25 +69,7 @@ export async function LocationLanding({ page }: { page: LocationPageData }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "WebPage",
-        "@id": `${pageUrl}#webpage`,
-        url: pageUrl,
-        name: page.title,
-        description: page.description,
-        dateModified: page.updated,
-        inLanguage: "en-LK",
-        about: { "@id": BUSINESS_ID },
-        breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
-      },
-      {
-        "@type": "BreadcrumbList",
-        "@id": `${pageUrl}#breadcrumb`,
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-          { "@type": "ListItem", position: 2, name: page.h1, item: pageUrl },
-        ],
-      },
+      ...pageNodes({ path: `/${page.slug}`, title: page.title, description: page.description, name: page.h1 }),
       {
         "@type": "OfferCatalog",
         "@id": `${pageUrl}#offers`,
@@ -337,16 +320,5 @@ export async function LocationLanding({ page }: { page: LocationPageData }) {
 }
 
 export function locationMetadata(page: LocationPageData) {
-  return {
-    title: page.title,
-    description: page.description,
-    alternates: { canonical: `/${page.slug}` },
-    openGraph: {
-      siteName: "Cowork.lk",
-      title: page.title,
-      description: page.description,
-      url: `/${page.slug}`,
-      images: ["/opengraph-image"],
-    },
-  };
+  return pageMetadata({ path: `/${page.slug}`, title: page.title, description: page.description });
 }

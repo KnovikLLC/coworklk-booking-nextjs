@@ -1,11 +1,19 @@
-export const metadata = {
+import { JsonLd } from "@/components/seo/JsonLd";
+import { pageMetadata, pageNodes } from "@/lib/seo/metadata";
+
+const SEO = {
+  path: "/terms",
   title: "Terms & Conditions | Cowork.lk",
-  description: "Terms and conditions of Cowork Lanka coworking booking system, guidelines, behavior policies, and cancellations.",
+  description:
+    "Terms for booking desks and meeting rooms at Cowork.lk in Kottawa, Pannipitiya: workspace rules, payments, cancellations and refunds.",
 };
+
+export const metadata = pageMetadata(SEO);
 
 export default function TermsPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-12 md:py-20">
+      <JsonLd nodes={pageNodes({ ...SEO, name: "Terms & Conditions" })} />
       <div className="space-y-6">
         <h1 className="text-3xl font-bold tracking-tight text-brand-dark sm:text-4xl">Terms &amp; Conditions</h1>
         <p className="text-sm text-muted-foreground">Last updated: July 13, 2026</p>

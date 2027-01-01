@@ -32,7 +32,7 @@ export interface LocationPageData {
   updated: string;
 }
 
-const UPDATED = "2026-11-24";
+const UPDATED = "2027-01-01";
 
 export const LOCATION_PAGES: LocationPageData[] = [
   {

@@ -1,19 +1,15 @@
 import Link from "next/link";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { faqNode, pageMetadata, pageNodes } from "@/lib/seo/metadata";
 
-export const metadata = {
+const SEO = {
+  path: "/about",
   title: "About Cowork.lk | Pannipitiya's Coworking Space & Story",
   description:
-    "Meet the team behind Cowork.lk — Sri Lanka's flexible coworking space in Pannipitiya. Hot desks, private rooms & meeting rooms, no long-term lease. See why members choose us.",
-  alternates: { canonical: "/about" },
-  openGraph: {
-    siteName: "Cowork.lk",
-    title: "About Cowork.lk | Pannipitiya's Coworking Space & Story",
-    description:
-      "Meet the team behind Cowork.lk — Sri Lanka's flexible coworking space in Pannipitiya. Hot desks, private rooms & meeting rooms, no long-term lease. See why members choose us.",
-    url: "/about",
-    images: ["/opengraph-image"],
-  },
+    "Meet the founders of Cowork.lk, a flexible coworking space in Kottawa, Pannipitiya with hot desks and meeting rooms and no long-term lease.",
 };
+
+export const metadata = pageMetadata(SEO);
 
 // Entity-clarification FAQ ("what is X" queries are the content type AI
 // answer engines cite most) — every answer is sourced from the real content
@@ -140,21 +136,7 @@ export default function AboutPage() {
               </div>
             ))}
           </div>
-          <script
-            type="application/ld+json"
-            // eslint-disable-next-line react/no-danger
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "FAQPage",
-                mainEntity: ABOUT_FAQS.map((faq) => ({
-                  "@type": "Question",
-                  name: faq.question,
-                  acceptedAnswer: { "@type": "Answer", text: faq.answer },
-                })),
-              }),
-            }}
-          />
+          <JsonLd nodes={[...pageNodes({ ...SEO, name: "About", type: "AboutPage" }), faqNode(ABOUT_FAQS)]} />
         </div>
       </div>
     </main>

@@ -3,26 +3,44 @@ import { getActiveSpaces } from "@/lib/data/spaces";
 import { SpaceCard } from "@/components/booking/SpaceCard";
 import { slugify } from "@/lib/spaces";
 import Link from "next/link";
+import { FaqSection } from "@/components/seo/FaqSection";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { FROM_PRICES, SITE_URL, lkr } from "@/lib/seo/business";
+import { faqNode, pageMetadata, pageNodes } from "@/lib/seo/metadata";
 
-export const metadata = {
-  title: "Book a Space | Cowork.lk",
-  description: "Browse premium coworking hot desks, dedicated workspaces, and meeting rooms. Book online instantly.",
-  alternates: { canonical: "/booking" },
-  openGraph: {
-    siteName: "Cowork.lk",
-    title: "Book a Space | Cowork.lk",
-    description: "Browse premium coworking hot desks, dedicated workspaces, and meeting rooms. Book online instantly.",
-    url: "/booking",
-    images: ["/opengraph-image"],
-  },
+const SEO = {
+  path: "/booking",
+  title: "Book a Hot Desk or Meeting Room in Kottawa | Cowork.lk",
+  description:
+    `Check live availability and book online at Cowork.lk, Kottawa. Hot desks from ${lkr(FROM_PRICES.hotDesk)}, meeting rooms from ${lkr(FROM_PRICES.meetingRoom4)}. No account or lease needed.`,
 };
+
+export const metadata = pageMetadata(SEO);
+
+const FAQS = [
+  {
+    question: "How do I book a space at Cowork.lk?",
+    answer: "Choose a space, pick a date and time slot, add any extras, then enter your details and pay. Availability is live, so you only see slots that are free.",
+  },
+  {
+    question: "Do I need an account to book?",
+    answer: "No. Guest checkout is available for every space. An account lets you track bookings and get the returning member discount.",
+  },
+  {
+    question: "How can I pay?",
+    answer: "Pay online by card through PayHere, or by bank or QR transfer. Transfers are checked by our team before the booking is confirmed.",
+  },
+  {
+    question: "Can I cancel a booking?",
+    answer: "Yes. You get 80% back with more than 24 hours' notice and 50% back with 4–24 hours' notice. There is no refund inside 4 hours.",
+  },
+];
 
 export default async function BookingPage() {
   const supabase = createClient();
   const spaces = await getActiveSpaces(supabase);
 
-  const spacesJsonLd = {
-    "@context": "https://schema.org",
+  const spacesNode = {
     "@type": "ItemList",
     itemListElement: spaces.map((space, index) => {
       const lowestPrice = space.pricing.reduce(
@@ -36,7 +54,7 @@ export default async function BookingPage() {
           "@type": "Product",
           name: space.name,
           description: space.description ?? `${space.name} at Cowork.lk, Pannipitiya, Sri Lanka.`,
-          url: `${process.env.NEXT_PUBLIC_URL || "https://cowork.lk"}/booking/${slugify(space.name)}`,
+          url: `${SITE_URL}/booking/${slugify(space.name)}`,
           offers: {
             "@type": "Offer",
             priceCurrency: "LKR",
@@ -50,13 +68,9 @@ export default async function BookingPage() {
 
   return (
     <div className="bg-background min-h-screen text-brand-dark pb-24">
-      {spaces.length > 0 ? (
-        <script
-          type="application/ld+json"
-          // eslint-disable-next-line react/no-danger
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(spacesJsonLd) }}
-        />
-      ) : null}
+      <JsonLd
+        nodes={[...pageNodes({ ...SEO, name: "Book a Space" }), faqNode(FAQS), ...(spaces.length > 0 ? [spacesNode] : [])]}
+      />
 
       {/* Decorative Curves (consistent with Home) */}
       <div className="absolute top-0 right-0 pointer-events-none opacity-10 hidden md:block">
@@ -70,6 +84,9 @@ export default async function BookingPage() {
         {/* Banner Section */}
         <div className="max-w-2xl space-y-4 mb-16">
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
+            <span className="mb-5 block text-xs font-extrabold uppercase leading-normal tracking-widest text-brand">
+              Book a desk or meeting room in Kottawa
+            </span>{" "}
             Book Your Spot,
             <br />
             Join the Community
@@ -99,6 +116,8 @@ export default async function BookingPage() {
             </div>
           )}
         </div>
+
+        <FaqSection faqs={FAQS} />
 
         {/* Custom Offering Banner */}
         <section className="mt-20 rounded-2xl border border-brand-dark/5 bg-white p-8 md:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-sm">
