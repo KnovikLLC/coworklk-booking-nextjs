@@ -3,19 +3,38 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { FaqSection } from "@/components/seo/FaqSection";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { BUSINESS, FULL_ADDRESS } from "@/lib/seo/business";
+import { faqNode, pageMetadata, pageNodes } from "@/lib/seo/metadata";
 
-export const metadata = {
-  title: "Contact Us | Cowork.lk",
-  description: "Get in touch with Cowork Lanka. Send us a message, find our phone number, email address, and Google Map location.",
-  alternates: { canonical: "/contact" },
-  openGraph: {
-    siteName: "Cowork.lk",
-    title: "Contact Us | Cowork.lk",
-    description: "Get in touch with Cowork Lanka. Send us a message, find our phone number, email address, and Google Map location.",
-    url: "/contact",
-    images: ["/opengraph-image"],
-  },
+const SEO = {
+  path: "/contact",
+  title: "Contact Cowork.lk | Coworking Space in Kottawa, Pannipitiya",
+  description:
+    `Call or WhatsApp ${BUSINESS.phoneDisplay}, email ${BUSINESS.email}, or visit Cowork.lk at ${BUSINESS.address.street}, Pannipitiya. Open daily ${BUSINESS.hours.display}.`,
 };
+
+export const metadata = pageMetadata(SEO);
+
+const FAQS = [
+  {
+    question: "Where is Cowork.lk?",
+    answer: `Cowork.lk is on the ${BUSINESS.address.building}, ${FULL_ADDRESS}. Landmarks: ${BUSINESS.landmarks}.`,
+  },
+  {
+    question: "What time does Cowork.lk open?",
+    answer: `Cowork.lk is open ${BUSINESS.hours.days}, ${BUSINESS.hours.display}. Evening bookings run from 5 PM to 9 PM. It is not open 24 hours.`,
+  },
+  {
+    question: "Is there parking at Cowork.lk?",
+    answer: "Yes, there is parking on site, but space for vehicles is limited.",
+  },
+  {
+    question: "Do I need to call before booking?",
+    answer: "No. You can check live availability and book any desk or room online, with or without an account.",
+  },
+];
 
 export default function ContactPage() {
   return (
@@ -23,12 +42,12 @@ export default function ContactPage() {
       <div className="space-y-6">
         <h1 className="text-3xl font-bold tracking-tight text-brand-dark sm:text-4xl">Contact Us</h1>
         <p className="text-lg text-muted-foreground">
-          Have questions about our workspaces, bookings, or amenities? Drop us a line or visit us.
-          Ready to book? Visit our{" "}
-          <Link href="/" className="text-brand font-semibold hover:underline">
-            cowork space
-          </Link>{" "}
-          page to check real-time availability.
+          Call or WhatsApp Cowork.lk on {BUSINESS.phoneDisplay}, email {BUSINESS.email}, or visit us in Kottawa,
+          Pannipitiya, any day from {BUSINESS.hours.display}. Ready to book?{" "}
+          <Link href="/booking" className="text-brand font-semibold hover:underline">
+            Check live availability
+          </Link>
+          .
         </p>
 
         <hr className="my-8" />
@@ -74,7 +93,11 @@ export default function ContactPage() {
             </div>
             <div>
               <h3 className="text-base font-semibold text-brand-dark mb-1">Email Address</h3>
-              <p className="text-sm text-muted-foreground">admin@cowork.lk</p>
+              <p className="text-sm text-muted-foreground">
+                <a href={`mailto:${BUSINESS.email}`} className="hover:text-brand transition-colors">
+                  {BUSINESS.email}
+                </a>
+              </p>
             </div>
             <div className="rounded-lg bg-muted/40 p-4 border text-xs text-muted-foreground">
               <strong>Operating Hours:</strong> Monday – Sunday: 8:00 AM – 9:00 PM (evening bookings 5–9 PM)
@@ -116,6 +139,8 @@ export default function ContactPage() {
           />
         </div>
       </div>
+      <FaqSection faqs={FAQS} />
+      <JsonLd nodes={[...pageNodes({ ...SEO, name: "Contact", type: "ContactPage" }), faqNode(FAQS)]} />
     </main>
   );
 }

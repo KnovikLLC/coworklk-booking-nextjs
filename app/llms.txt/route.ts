@@ -63,7 +63,11 @@ ${LOCATION_PAGES.map((p) => `- [${p.h1}](${SITE_URL}/${p.slug}): ${p.description
 - [FAQ](${SITE_URL}/faq): pricing, day passes, amenities, hours, payments, cancellations
 - [About](${SITE_URL}/about): company, founders and story
 - [360° tour](${SITE_URL}/tour): virtual tour of the space
-- [Contact](${SITE_URL}/contact)
+- [Contact](${SITE_URL}/contact): address, map, phone, WhatsApp and opening hours
+- [Community](${SITE_URL}/community): free WhatsApp community for members
+- [Events](${SITE_URL}/events): past events and workshops
+- [Terms](${SITE_URL}/terms): booking terms and cancellations
+- [Privacy](${SITE_URL}/privacy): how customer data is handled
 `;
 
   return new Response(body, {

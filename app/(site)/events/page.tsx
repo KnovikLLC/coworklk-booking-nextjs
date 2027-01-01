@@ -1,19 +1,15 @@
 import Image from "next/image";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { pageMetadata, pageNodes } from "@/lib/seo/metadata";
 
-export const metadata = {
-  title: "Events | Cowork.lk",
+const SEO = {
+  path: "/events",
+  title: "Coworking Events & Workshops in Kottawa | Cowork.lk",
   description:
-    "Explore past and upcoming events at Cowork.lk — from member celebrations to creative recording sessions, our community is always buzzing.",
-  alternates: { canonical: "/events" },
-  openGraph: {
-    siteName: "Cowork.lk",
-    title: "Events | Cowork.lk",
-    description:
-      "Explore past and upcoming events at Cowork.lk — from member celebrations to creative recording sessions, our community is always buzzing.",
-    url: "/events",
-    images: ["/opengraph-image"],
-  },
+    "See past events at Cowork.lk in Kottawa, Pannipitiya: member celebrations, training workshops, recording sessions and foosball tournaments.",
 };
+
+export const metadata = pageMetadata(SEO);
 
 const PAST_EVENTS = [
   {
@@ -78,13 +74,14 @@ const PAST_EVENTS = [
 export default function EventsPage() {
   return (
     <div className="bg-background min-h-screen text-brand-dark pb-24">
+      <JsonLd nodes={pageNodes({ ...SEO, name: "Events", type: "CollectionPage" })} />
       <main className="mx-auto max-w-6xl px-4 pt-12">
         {/* Hero / Intro */}
         <div className="max-w-2xl space-y-4 mb-16">
-          <span className="text-[10px] uppercase font-extrabold tracking-widest text-brand">
-            Life at Cowork
-          </span>
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl leading-tight">
+            <span className="mb-5 block text-xs font-extrabold uppercase leading-normal tracking-widest text-brand">
+              Events at Cowork.lk, Kottawa
+            </span>{" "}
             More Than Just a Workspace —{" "}
             <span className="text-brand">It&apos;s a Community.</span>
           </h1>

@@ -6,6 +6,8 @@ import { getActiveAddons } from "@/lib/data/addons";
 import { SpaceCard } from "@/components/booking/SpaceCard";
 import { BUSINESS, BUSINESS_ID, FROM_PRICES, FULL_ADDRESS, SITE_URL, lkr } from "@/lib/seo/business";
 import type { AddonDTO, SpaceDTO } from "@/lib/types/domain";
+import { pageMetadata, pageNodes } from "@/lib/seo/metadata";
+import { pageUpdated } from "@/lib/seo/pages";
 
 // Targets the meeting/conference-room rental queries in Search Console
 // ("meeting room rental sri lanka", "conference room rental sri lanka",
@@ -13,22 +15,13 @@ import type { AddonDTO, SpaceDTO } from "@/lib/types/domain";
 // sat around position 40–60. Prices and add-ons are read live; the prose
 // uses FROM_PRICES so it matches the published rates.
 
-const UPDATED = "2026-11-24";
+const UPDATED = pageUpdated("/meeting-rooms")!;
 const TITLE = `Meeting Room Rental Sri Lanka | Kottawa, from ${lkr(FROM_PRICES.meetingRoom4)} | Cowork.lk`;
 const DESCRIPTION = `Rent a private meeting or conference room in Kottawa, Sri Lanka from ${lkr(FROM_PRICES.meetingRoom4)} per half day, or the Lobby for up to 10 people by the hour. 1 Gbps fiber + Starlink.`;
 
-export const metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/meeting-rooms" },
-  openGraph: {
-    siteName: "Cowork.lk",
-    title: TITLE,
-    description: DESCRIPTION,
-    url: "/meeting-rooms",
-    images: ["/opengraph-image"],
-  },
-};
+const SEO = { path: "/meeting-rooms", title: TITLE, description: DESCRIPTION };
+
+export const metadata = pageMetadata(SEO);
 
 const ROOM_COLUMNS = [
   { duration: "half_day", label: "Half day", hours: "4 hrs · 8–12 or 12–4" },
@@ -131,28 +124,11 @@ export default async function MeetingRoomsPage() {
     .filter((a) => a.category === "equipment" || a.category === "data")
     .sort((a, b) => a.price - b.price);
 
-  const pageUrl = `${SITE_URL}/meeting-rooms`;
   const bookable = [...meetingRooms, ...(lobby ? [lobby] : [])];
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "WebPage",
-        "@id": `${pageUrl}#webpage`,
-        url: pageUrl,
-        name: TITLE,
-        description: DESCRIPTION,
-        dateModified: UPDATED,
-        inLanguage: "en-LK",
-        about: { "@id": BUSINESS_ID },
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-          { "@type": "ListItem", position: 2, name: "Meeting Rooms", item: pageUrl },
-        ],
-      },
+      ...pageNodes({ ...SEO, name: "Meeting Rooms" }),
       {
         "@type": "OfferCatalog",
         name: "Meeting and conference room rental in Kottawa, Sri Lanka",

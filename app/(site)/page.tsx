@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { BUSINESS, FROM_PRICES, lkr } from "@/lib/seo/business";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { faqNode, pageMetadata, pageNodes } from "@/lib/seo/metadata";
 
 const FAQS = [
   {
@@ -35,20 +37,14 @@ const FAQS = [
   },
 ];
 
-export const metadata = {
+const SEO = {
+  path: "/",
   title: "Cowork.lk | Coworking Space in Kottawa, Pannipitiya, Sri Lanka",
   description:
-    "Discover hot desks, dedicated workspaces, and fully-equipped meeting rooms at Cowork.lk in Kottawa, Pannipitiya. Book online with real-time availability.",
-  alternates: { canonical: "/" },
-  openGraph: {
-    siteName: "Cowork.lk",
-    title: "Cowork.lk | Coworking Space in Kottawa, Pannipitiya, Sri Lanka",
-    description:
-      "Discover hot desks, dedicated workspaces, and fully-equipped meeting rooms at Cowork.lk in Kottawa, Pannipitiya. Book online with real-time availability.",
-    url: "/",
-    images: ["/opengraph-image"],
-  },
+    `Coworking space in Kottawa, Pannipitiya, Sri Lanka. Hot desks from ${lkr(FROM_PRICES.hotDesk)}, meeting rooms from ${lkr(FROM_PRICES.meetingRoom4)}. Fiber + Starlink WiFi. Book online, no lease.`,
 };
+
+export const metadata = pageMetadata(SEO);
 
 export default function HomePage() {
   return (
@@ -64,10 +60,10 @@ export default function HomePage() {
       {/* Hero Section */}
       <section className="mx-auto max-w-6xl w-full px-4 pt-16 pb-20 relative">
         <div className="max-w-2xl space-y-6">
-          <span className="text-xs uppercase font-extrabold tracking-widest text-brand-dark/40">
-            Coworking Space · Kottawa · Pannipitiya · Sri Lanka
-          </span>
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl leading-[1.08] text-brand-dark">
+            <span className="mb-5 block text-xs font-extrabold uppercase leading-normal tracking-widest text-brand-dark/60">
+              Coworking space in Kottawa, Pannipitiya, Sri Lanka
+            </span>{" "}
             Work Solo,
             <br />
             Collaborate Together.
@@ -328,21 +324,7 @@ export default function HomePage() {
             </div>
           ))}
         </div>
-        <script
-          type="application/ld+json"
-          // eslint-disable-next-line react/no-danger
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "FAQPage",
-              mainEntity: FAQS.map((faq) => ({
-                "@type": "Question",
-                name: faq.question,
-                acceptedAnswer: { "@type": "Answer", text: faq.answer },
-              })),
-            }),
-          }}
-        />
+        <JsonLd nodes={[...pageNodes({ ...SEO, name: "Home" }), faqNode(FAQS)]} />
       </section>
 
       {/* WhatsApp Community Banner */}

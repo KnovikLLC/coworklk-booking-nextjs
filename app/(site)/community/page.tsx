@@ -1,19 +1,15 @@
 import Link from "next/link";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { pageMetadata, pageNodes } from "@/lib/seo/metadata";
 
-export const metadata = {
-  title: "Cowork.lk Community | Network, Discounts & Events in Sri Lanka",
+const SEO = {
+  path: "/community",
+  title: "Coworking Community in Sri Lanka | Cowork.lk",
   description:
-    "Join entrepreneurs, developers & freelancers in Sri Lanka's Cowork.lk community — exclusive discounts, hiring leads, and monthly networking events.",
-  alternates: { canonical: "/community" },
-  openGraph: {
-    siteName: "Cowork.lk",
-    title: "Cowork.lk Community | Network, Discounts & Events in Sri Lanka",
-    description:
-      "Join entrepreneurs, developers & freelancers in Sri Lanka's Cowork.lk community — exclusive discounts, hiring leads, and monthly networking events.",
-    url: "/community",
-    images: ["/opengraph-image"],
-  },
+    "Join the free Cowork.lk WhatsApp community for entrepreneurs, developers and freelancers in Sri Lanka: events, member discounts and job leads.",
 };
+
+export const metadata = pageMetadata(SEO);
 
 const CONNECTED_COMMUNITIES = [
   {
@@ -88,13 +84,14 @@ const MEMBER_PERKS = [
 export default function CommunityPage() {
   return (
     <div className="bg-background min-h-screen text-brand-dark pb-24">
+      <JsonLd nodes={pageNodes({ ...SEO, name: "Community", type: "WebPage" })} />
       <main className="mx-auto max-w-6xl px-4 pt-12">
         {/* Hero */}
         <div className="max-w-2xl space-y-4 mb-20">
-          <span className="text-[10px] uppercase font-extrabold tracking-widest text-brand">
-            Our Community
-          </span>
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl leading-tight">
+            <span className="mb-5 block text-xs font-extrabold uppercase leading-normal tracking-widest text-brand">
+              Cowork.lk coworking community in Sri Lanka
+            </span>{" "}
             You&apos;re Not Just Booking a Desk —{" "}
             <span className="text-brand">You&apos;re Joining a Movement.</span>
           </h1>

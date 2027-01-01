@@ -1,11 +1,19 @@
-export const metadata = {
+import { JsonLd } from "@/components/seo/JsonLd";
+import { pageMetadata, pageNodes } from "@/lib/seo/metadata";
+
+const SEO = {
+  path: "/privacy",
   title: "Privacy Policy | Cowork.lk",
-  description: "Privacy policy of Cowork Lanka coworking booking system, details on how customer data is processed and stored safely.",
+  description:
+    "How Cowork Lanka (Pvt) Ltd collects, uses, shares and protects your personal details when you book a space at Cowork.lk.",
 };
+
+export const metadata = pageMetadata(SEO);
 
 export default function PrivacyPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-12 md:py-20">
+      <JsonLd nodes={pageNodes({ ...SEO, name: "Privacy Policy" })} />
       <div className="space-y-6">
         <h1 className="text-3xl font-bold tracking-tight text-brand-dark sm:text-4xl">Privacy Policy</h1>
         <p className="text-sm text-muted-foreground">Last updated: July 13, 2026</p>

@@ -1,21 +1,14 @@
+import { JsonLd } from "@/components/seo/JsonLd";
 import { BUSINESS, FROM_PRICES, lkr } from "@/lib/seo/business";
+import { faqNode, pageMetadata, pageNodes } from "@/lib/seo/metadata";
 
 const TITLE = "Coworking & Office Space Rental FAQ | Cowork.lk";
 const DESCRIPTION =
   "Answers to common questions about coworking spaces and office rental at Cowork.lk, Pannipitiya — pricing, day passes, amenities, hours, cancellations, and more.";
 
-export const metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/faq" },
-  openGraph: {
-    siteName: "Cowork.lk",
-    title: TITLE,
-    description: DESCRIPTION,
-    url: "/faq",
-    images: ["/opengraph-image"],
-  },
-};
+const SEO = { path: "/faq", title: TITLE, description: DESCRIPTION };
+
+export const metadata = pageMetadata(SEO);
 
 // Question set drawn from research into what people actually ask about
 // coworking spaces and short-term office rental (pricing/membership,
@@ -170,21 +163,7 @@ export default function FaqPage() {
         ))}
       </div>
 
-      <script
-        type="application/ld+json"
-        // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: ALL_FAQS.map((faq) => ({
-              "@type": "Question",
-              name: faq.question,
-              acceptedAnswer: { "@type": "Answer", text: faq.answer },
-            })),
-          }),
-        }}
-      />
+      <JsonLd nodes={[...pageNodes({ ...SEO, name: "FAQ" }), faqNode(ALL_FAQS)]} />
     </main>
   );
 }

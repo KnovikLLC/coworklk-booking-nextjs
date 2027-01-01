@@ -2,9 +2,12 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveSpaces } from "@/lib/data/spaces";
 import { getActiveAddons } from "@/lib/data/addons";
-import { durationLabel, slugify } from "@/lib/spaces";
+import { DURATION_HOURS, DURATION_ORDER, durationLabel, slugify } from "@/lib/spaces";
 import { BUSINESS, BUSINESS_ID, FALLBACK_FROM_PRICES, FROM_PRICES, SITE_URL, lkr } from "@/lib/seo/business";
 import type { SpaceDTO } from "@/lib/types/domain";
+import { FaqSection } from "@/components/seo/FaqSection";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { faqNode, pageMetadata, pageNodes } from "@/lib/seo/metadata";
 
 // Every space's rates in one place. Tables read the live pricing table, so a
 // price change in Zoho/Admin shows here without a deploy.
@@ -12,27 +15,28 @@ import type { SpaceDTO } from "@/lib/types/domain";
 const TITLE = `Coworking & Meeting Room Prices | From ${lkr(FROM_PRICES.hotDesk)} | Cowork.lk`;
 const DESCRIPTION = `Cowork.lk prices in Kottawa: hot desks from ${lkr(FROM_PRICES.hotDesk)}, workspace seats from ${lkr(FROM_PRICES.workspace)}, meeting rooms from ${lkr(FROM_PRICES.meetingRoom4)}. No membership needed.`;
 
-export const metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/pricing" },
-  openGraph: {
-    siteName: "Cowork.lk",
-    title: TITLE,
-    description: DESCRIPTION,
-    url: "/pricing",
-    images: ["/opengraph-image"],
+const SEO = { path: "/pricing", title: TITLE, description: DESCRIPTION };
+
+export const metadata = pageMetadata(SEO);
+
+const FAQS = [
+  {
+    question: "How much does a coworking day cost at Cowork.lk?",
+    answer: `Hot desks start from ${lkr(FROM_PRICES.hotDesk)} and workspace seats from ${lkr(FROM_PRICES.workspace)} for a half day. Full-day and unlimited prices are listed on the Cowork.lk pricing page.`,
   },
-};
-
-const DURATIONS = ["30min", "1hr", "2hr", "4hr", "8hr", "half_day", "full_day", "evening", "unlimited"];
-
-const HOURS: Record<string, string> = {
-  half_day: "8 AM–12 PM or 12–4 PM",
-  full_day: "8 AM – 5 PM",
-  evening: "5 PM – 9 PM",
-  unlimited: "8 AM – 8 PM",
-};
+  {
+    question: "How much is a meeting room in Kottawa?",
+    answer: `Private 4-seater meeting rooms start from ${lkr(FROM_PRICES.meetingRoom4)} and the 5-seater from ${lkr(FROM_PRICES.meetingRoom5)} for a half day. The price is for the whole room, not per person.`,
+  },
+  {
+    question: "Are there any extra charges?",
+    answer: `Evening bookings (5–9 PM) add a ${lkr(FROM_PRICES.eveningFee)} convenience fee. Equipment and extra data are optional add-ons. WiFi, air conditioning, coffee and tea are included.`,
+  },
+  {
+    question: "Do I need a membership to get these prices?",
+    answer: "No. Anyone can book at these prices, with or without an account. Members who book again within 30 days get 10% off.",
+  },
+];
 
 const INCLUDED = [
   `WiFi on ${BUSINESS.internet.long}`,
@@ -49,7 +53,7 @@ function people(count: number) {
 
 function PriceTable({ title, intro, spaces }: { title: string; intro: string; spaces: SpaceDTO[] }) {
   if (spaces.length === 0) return null;
-  const columns = DURATIONS.filter((d) => spaces.some((s) => s.pricing.some((p) => p.duration === d)));
+  const columns = DURATION_ORDER.filter((d) => spaces.some((s) => s.pricing.some((p) => p.duration === d)));
 
   return (
     <section className="mt-14">
@@ -69,7 +73,7 @@ function PriceTable({ title, intro, spaces }: { title: string; intro: string; sp
                   <div key={d} className="flex items-center justify-between gap-4 py-2.5">
                     <dt>
                       {durationLabel(d)}
-                      {HOURS[d] ? <span className="block text-xs text-brand-dark/50">{HOURS[d]}</span> : null}
+                      {DURATION_HOURS[d] ? <span className="block text-xs text-brand-dark/50">{DURATION_HOURS[d]}</span> : null}
                     </dt>
                     <dd className="whitespace-nowrap font-bold">{lkr(p.price)}</dd>
                   </div>
@@ -94,8 +98,8 @@ function PriceTable({ title, intro, spaces }: { title: string; intro: string; sp
               {columns.map((d) => (
                 <th key={d} className="p-4 font-bold">
                   {durationLabel(d)}
-                  {HOURS[d] ? (
-                    <span className="block text-[11px] font-normal text-brand-dark/50">{HOURS[d]}</span>
+                  {DURATION_HOURS[d] ? (
+                    <span className="block text-[11px] font-normal text-brand-dark/50">{DURATION_HOURS[d]}</span>
                   ) : null}
                 </th>
               ))}
@@ -152,50 +156,29 @@ export default async function PricingPage() {
   const others = spaces.filter((s) => !isDesk(s) && !isRoom(s) && s.type !== "lobby");
   const sortedAddons = [...addons].sort((a, b) => a.price - b.price);
 
-  const pageUrl = `${SITE_URL}/pricing`;
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebPage",
-        "@id": `${pageUrl}#webpage`,
-        url: pageUrl,
-        name: TITLE,
-        description: DESCRIPTION,
-        inLanguage: "en-LK",
-        about: { "@id": BUSINESS_ID },
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-          { "@type": "ListItem", position: 2, name: "Pricing", item: pageUrl },
-        ],
-      },
-      {
-        "@type": "OfferCatalog",
-        name: "Cowork.lk space prices",
-        provider: { "@id": BUSINESS_ID },
-        itemListElement: spaces.flatMap((space) =>
-          space.pricing.map((p) => ({
-            "@type": "Offer",
-            name: `${space.name} – ${durationLabel(p.duration)}`,
-            price: p.price,
-            priceCurrency: "LKR",
-            url: `${SITE_URL}/booking/${slugify(space.name)}`,
-            itemOffered: { "@type": "Service", name: space.name },
-          }))
-        ),
-      },
-    ],
-  };
+  const nodes = [
+    ...pageNodes({ ...SEO, name: "Pricing" }),
+    faqNode(FAQS),
+    {
+      "@type": "OfferCatalog",
+      name: "Cowork.lk space prices",
+      provider: { "@id": BUSINESS_ID },
+      itemListElement: spaces.flatMap((space) =>
+        space.pricing.map((p) => ({
+          "@type": "Offer",
+          name: `${space.name} – ${durationLabel(p.duration)}`,
+          price: p.price,
+          priceCurrency: "LKR",
+          url: `${SITE_URL}/booking/${slugify(space.name)}`,
+          itemOffered: { "@type": "Service", name: space.name },
+        }))
+      ),
+    },
+  ];
 
   return (
     <div className="min-h-screen bg-background pb-24 text-brand-dark">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
+      <JsonLd nodes={nodes} />
       <main className="mx-auto max-w-6xl px-4 pt-12">
         <nav aria-label="Breadcrumb" className="mb-6 text-xs text-brand-dark/50">
           <Link href="/" className="hover:text-brand">Home</Link>
@@ -203,10 +186,13 @@ export default async function PricingPage() {
           <span>Pricing</span>
         </nav>
 
-        <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl">Pricing</h1>
+        <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl">
+          Coworking and meeting room prices
+        </h1>
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-brand-dark/75">
-          Pay only for the time you need, with no membership or lease. All prices are in Sri Lankan rupees. Returning
-          members who book again within 30 days get 10% off.
+          At Cowork.lk in Kottawa, hot desks start from {lkr(FROM_PRICES.hotDesk)}, workspace seats from{" "}
+          {lkr(FROM_PRICES.workspace)} and private meeting rooms from {lkr(FROM_PRICES.meetingRoom4)}. There is no
+          membership or lease, and returning members who book again within 30 days get 10% off.
         </p>
 
         {spaces.length === 0 ? (
@@ -290,6 +276,7 @@ export default async function PricingPage() {
             </a>
           </div>
         </section>
+        <FaqSection faqs={FAQS} />
       </main>
     </div>
   );
